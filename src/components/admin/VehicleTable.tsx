@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Search,
   PlusCircle,
@@ -36,7 +37,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatPrice, formatMileage } from "@/lib/format";
+import { formatDate, formatPrice, formatMileage } from "@/lib/format";
 import {
   getAdminVehicles,
   setVehicleStatus,
@@ -45,6 +46,12 @@ import {
   useStaffSession,
   type AdminVehicle,
 } from "@/lib/admin-data";
+import { settingsQuery } from "@/lib/queries";
+import {
+  DEFAULT_SOLD_VISIBILITY_MONTHS,
+  getSoldVisibilityExpiry,
+  isVehiclePubliclyVisible,
+} from "@/lib/sold-visibility";
 import type { VehicleStatus } from "@/lib/vehicle-options";
 import { VEHICLE_STATUSES } from "@/lib/vehicle-options";
 import { toast } from "sonner";
@@ -56,6 +63,9 @@ interface VehicleTableProps {
 
 export function VehicleTable({ onNavigate }: VehicleTableProps) {
   const staff = useStaffSession();
+  const queryClient = useQueryClient();
+  const { data: settings } = useQuery(settingsQuery);
+  const soldVisibilityMonths = settings?.sold_visibility_months ?? DEFAULT_SOLD_VISIBILITY_MONTHS;
   const [vehicles, setVehicles] = useState<AdminVehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusTab, setStatusTab] = useState<string>("all");
@@ -80,12 +90,23 @@ export function VehicleTable({ onNavigate }: VehicleTableProps) {
     loadVehicles();
   }, [statusTab]);
 
+  const invalidatePublicQueries = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["home"] }),
+      queryClient.invalidateQueries({ queryKey: ["inventory"] }),
+      queryClient.invalidateQueries({ queryKey: ["inventory-facets"] }),
+      queryClient.invalidateQueries({ queryKey: ["recent"] }),
+      queryClient.invalidateQueries({ queryKey: ["vehicle"] }),
+      queryClient.invalidateQueries({ queryKey: ["favourites"] }),
+    ]);
+  };
+
   const handleStatusChange = async (v: AdminVehicle, newStatus: VehicleStatus) => {
     try {
       setIsProcessing(true);
       await setVehicleStatus(v.id, newStatus);
       toast.success(`${v.year} ${v.make} ${v.model} marked as ${newStatus}`);
-      await loadVehicles();
+      await Promise.all([loadVehicles(), invalidatePublicQueries()]);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to update status");
     } finally {
@@ -149,7 +170,7 @@ export function VehicleTable({ onNavigate }: VehicleTableProps) {
           </DropdownMenuItem>
         )}
 
-        {(v.status === "available" || v.status === "reserved") && (
+        {isVehiclePubliclyVisible(v, soldVisibilityMonths) && (
           <DropdownMenuItem asChild>
             <a href={`/inventory/${v.slug}`} target="_blank" rel="noreferrer">
               <ExternalLink className="mr-2 h-4 w-4" /> View Public Page
@@ -329,6 +350,13 @@ export function VehicleTable({ onNavigate }: VehicleTableProps) {
                           <Badge variant={v.status} className="capitalize text-[10px] py-0 px-1.5 font-medium">
                             {v.status}
                           </Badge>
+                          {v.status === "sold" && (
+                            <span className="text-[10px] text-muted-foreground">
+                              {isVehiclePubliclyVisible(v, soldVisibilityMonths)
+                                ? `Public until ${formatDate(getSoldVisibilityExpiry(v.sold_at, soldVisibilityMonths))}`
+                                : "Hidden from public"}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -414,9 +442,18 @@ export function VehicleTable({ onNavigate }: VehicleTableProps) {
 
                         {/* Status Badge */}
                         <td className="px-3 py-3.5">
-                          <Badge variant={v.status} className="capitalize font-medium">
-                            {v.status}
-                          </Badge>
+                          <div className="flex flex-col items-start gap-1">
+                            <Badge variant={v.status} className="capitalize font-medium">
+                              {v.status}
+                            </Badge>
+                            {v.status === "sold" && (
+                              <span className="text-[11px] text-muted-foreground">
+                                {isVehiclePubliclyVisible(v, soldVisibilityMonths)
+                                  ? `Public until ${formatDate(getSoldVisibilityExpiry(v.sold_at, soldVisibilityMonths))}`
+                                  : "Hidden from public"}
+                              </span>
+                            )}
+                          </div>
                         </td>
 
                         {/* Featured Star */}

@@ -136,6 +136,7 @@ export type Database = {
           id: number
           opening_hours: string
           phone: string
+          sold_visibility_months: number
           tagline: string
           updated_at: string
           whatsapp: string
@@ -148,6 +149,7 @@ export type Database = {
           id?: number
           opening_hours?: string
           phone?: string
+          sold_visibility_months?: number
           tagline?: string
           updated_at?: string
           whatsapp?: string
@@ -160,6 +162,7 @@ export type Database = {
           id?: number
           opening_hours?: string
           phone?: string
+          sold_visibility_months?: number
           tagline?: string
           updated_at?: string
           whatsapp?: string
@@ -275,6 +278,7 @@ export type Database = {
           published_at: string | null
           reference: string
           slug: string
+          sold_at: string | null
           status: Database["public"]["Enums"]["vehicle_status"]
           transmission: string
           trim: string | null
@@ -305,6 +309,7 @@ export type Database = {
           published_at?: string | null
           reference?: string
           slug?: string
+          sold_at?: string | null
           status?: Database["public"]["Enums"]["vehicle_status"]
           transmission: string
           trim?: string | null
@@ -335,6 +340,7 @@ export type Database = {
           published_at?: string | null
           reference?: string
           slug?: string
+          sold_at?: string | null
           status?: Database["public"]["Enums"]["vehicle_status"]
           transmission?: string
           trim?: string | null

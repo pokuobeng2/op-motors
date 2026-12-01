@@ -29,6 +29,7 @@ export type PublicVehicle = Pick<
   | "status"
   | "is_featured"
   | "published_at"
+  | "sold_at"
 > & { price: number; images: VehicleImage[] };
 
 export type SiteSettings = Database["public"]["Tables"]["site_settings"]["Row"];

@@ -52,6 +52,24 @@ export function enquiryMessage(v: VehicleRef, pageUrl?: string): string {
   return lines.join("\n");
 }
 
+export function soldEnquiryMessage(v: VehicleRef, pageUrl?: string): string {
+  const lines = [
+    "👋 *Hello OP Motors!*",
+    "",
+    "I noticed this vehicle on your website is marked as sold:",
+    `🚗 *Vehicle:* ${vehicleLabel(v)}`,
+    `🏷️ *Stock ID:* ${v.reference}`,
+  ];
+
+  if (pageUrl) {
+    lines.push(`🔗 *Listing:* ${pageUrl}`);
+  }
+
+  lines.push("");
+  lines.push("Do you have a similar vehicle available or coming in soon? Thank you!");
+  return lines.join("\n");
+}
+
 export function generalEnquiryMessage(): string {
   const lines = [
     "👋 *Hello OP Motors!*",

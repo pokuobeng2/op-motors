@@ -2,9 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createPublicClient } from "./public-client.server";
 import type { PublicVehicle, SiteSettings } from "./public-types";
+import type { VehicleStatus } from "./vehicle-options";
+import {
+  DEFAULT_SOLD_VISIBILITY_MONTHS,
+  isVehiclePubliclyVisible,
+  normalizeSoldVisibilityMonths,
+} from "./sold-visibility";
+
+function getPublicListingStatuses(soldVisibilityMonths: number): VehicleStatus[] {
+  return soldVisibilityMonths > 0 ? ["available", "sold"] : ["available"];
+}
 
 const VEHICLE_SELECT =
-  "id, reference, slug, make, model, year, trim, price, mileage, engine_capacity, fuel_type, transmission, body_type, exterior_colour, interior_colour, drivetrain, doors, condition, country_of_import, description, features, status, is_featured, published_at, vehicle_images(id, url, position, alt)";
+  "id, reference, slug, make, model, year, trim, price, mileage, engine_capacity, fuel_type, transmission, body_type, exterior_colour, interior_colour, drivetrain, doors, condition, country_of_import, description, features, status, is_featured, published_at, sold_at, vehicle_images(id, url, position, alt)";
 
 type Row = Omit<PublicVehicle, "images" | "price"> & {
   price: number | string;
@@ -21,28 +31,37 @@ function toDto(row: Row): PublicVehicle {
   };
 }
 
-export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (): Promise<SiteSettings> => {
-  const sb = createPublicClient();
+async function fetchSiteSettingsRow(sb: ReturnType<typeof createPublicClient>): Promise<SiteSettings> {
   const { data, error } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
   if (error) console.error("settings", error);
-  return (
-    data ?? {
-      id: 1,
-      dealership_name: "OP Motors",
-      tagline: "Premium vehicles, honestly presented.",
-      phone: "",
-      whatsapp: "",
-      email: "",
-      address: "",
-      opening_hours: "",
-      about_text: "",
-      updated_at: new Date().toISOString(),
-    }
-  );
+  return data
+    ? {
+        ...data,
+        sold_visibility_months: normalizeSoldVisibilityMonths(data.sold_visibility_months),
+      }
+    : {
+        id: 1,
+        dealership_name: "OP Motors",
+        tagline: "Premium vehicles, honestly presented.",
+        phone: "",
+        whatsapp: "",
+        email: "",
+        address: "",
+        opening_hours: "",
+        about_text: "",
+        sold_visibility_months: DEFAULT_SOLD_VISIBILITY_MONTHS,
+        updated_at: new Date().toISOString(),
+      };
+}
+
+export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (): Promise<SiteSettings> => {
+  return fetchSiteSettingsRow(createPublicClient());
 });
 
 export const getHomeData = createServerFn({ method: "GET" }).handler(async () => {
   const sb = createPublicClient();
+  const settings = await fetchSiteSettingsRow(sb);
+  const publicStatuses = getPublicListingStatuses(settings.sold_visibility_months);
   const [featured, recent, count] = await Promise.all([
     sb
       .from("vehicles")
@@ -54,16 +73,19 @@ export const getHomeData = createServerFn({ method: "GET" }).handler(async () =>
     sb
       .from("vehicles")
       .select(VEHICLE_SELECT)
-      .eq("status", "available")
+      .in("status", publicStatuses)
       .order("published_at", { ascending: false })
-      .limit(8),
+      .limit(24),
     sb.from("vehicles").select("id", { count: "exact", head: true }).eq("status", "available"),
   ]);
   if (featured.error) throw new Error(featured.error.message);
   if (recent.error) throw new Error(recent.error.message);
   return {
     featured: (featured.data as unknown as Row[]).map(toDto),
-    recent: (recent.data as unknown as Row[]).map(toDto),
+    recent: (recent.data as unknown as Row[])
+      .map(toDto)
+      .filter((v) => isVehiclePubliclyVisible(v, settings.sold_visibility_months))
+      .slice(0, 8),
     availableCount: count.count ?? 0,
   };
 });
@@ -88,8 +110,10 @@ export const listInventory = createServerFn({ method: "GET" })
   .inputValidator((input: InventoryFilters) => inventorySchema.parse(input))
   .handler(async ({ data: f }) => {
     const sb = createPublicClient();
-    // Only Available vehicles appear in the public inventory.
-    let query = sb.from("vehicles").select(VEHICLE_SELECT).eq("status", "available");
+    const settings = await fetchSiteSettingsRow(sb);
+    const publicStatuses = getPublicListingStatuses(settings.sold_visibility_months);
+    // Available vehicles and recently sold vehicles within the configured visibility window appear in public inventory.
+    let query = sb.from("vehicles").select(VEHICLE_SELECT).in("status", publicStatuses);
     if (f.make) query = query.eq("make", f.make);
     if (f.model) query = query.eq("model", f.model);
     if (f.minPrice != null) query = query.gte("price", f.minPrice);
@@ -134,18 +158,22 @@ export const listInventory = createServerFn({ method: "GET" })
     }
     const { data, error } = await query.limit(200);
     if (error) throw new Error(error.message);
-    return (data as unknown as Row[]).map(toDto);
+    return (data as unknown as Row[])
+      .map(toDto)
+      .filter((v) => isVehiclePubliclyVisible(v, settings.sold_visibility_months));
   });
 
 export const getInventoryFacets = createServerFn({ method: "GET" }).handler(async () => {
   const sb = createPublicClient();
+  const settings = await fetchSiteSettingsRow(sb);
+  const publicStatuses = getPublicListingStatuses(settings.sold_visibility_months);
   const { data, error } = await sb
     .from("vehicles")
-    .select("make, model, year, price, fuel_type, transmission, body_type, condition")
-    .eq("status", "available")
+    .select("make, model, year, price, fuel_type, transmission, body_type, condition, status, sold_at")
+    .in("status", publicStatuses)
     .limit(1000);
   if (error) throw new Error(error.message);
-  const rows = data ?? [];
+  const rows = (data ?? []).filter((r) => isVehiclePubliclyVisible(r, settings.sold_visibility_months));
   const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const modelsByMake: Record<string, string[]> = {};
   for (const r of rows) (modelsByMake[r.make] ??= []).push(r.model);
@@ -167,15 +195,19 @@ export const getVehicleBySlug = createServerFn({ method: "GET" })
   .inputValidator((input: { slug: string }) => z.object({ slug: z.string().min(1).max(160) }).parse(input))
   .handler(async ({ data }) => {
     const sb = createPublicClient();
-    const { data: row, error } = await sb
-      .from("vehicles")
-      .select(VEHICLE_SELECT)
-      .eq("slug", data.slug)
-      .in("status", ["available", "reserved"])
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!row) return null;
-    const vehicle = toDto(row as unknown as Row);
+    const [settings, vehicleRes] = await Promise.all([
+      fetchSiteSettingsRow(sb),
+      sb
+        .from("vehicles")
+        .select(VEHICLE_SELECT)
+        .eq("slug", data.slug)
+        .in("status", ["available", "reserved", "sold"])
+        .maybeSingle(),
+    ]);
+    if (vehicleRes.error) throw new Error(vehicleRes.error.message);
+    if (!vehicleRes.data) return null;
+    const vehicle = toDto(vehicleRes.data as unknown as Row);
+    if (!isVehiclePubliclyVisible(vehicle, settings.sold_visibility_months)) return null;
     const { data: similar } = await sb
       .from("vehicles")
       .select(VEHICLE_SELECT)
@@ -194,24 +226,34 @@ export const getVehiclesByIds = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     if (data.ids.length === 0) return [];
     const sb = createPublicClient();
-    const { data: rows, error } = await sb
-      .from("vehicles")
-      .select(VEHICLE_SELECT)
-      .in("id", data.ids)
-      .in("status", ["available", "reserved"]);
-    if (error) throw new Error(error.message);
-    const list = ((rows ?? []) as unknown as Row[]).map(toDto);
+    const [settings, rowsRes] = await Promise.all([
+      fetchSiteSettingsRow(sb),
+      sb
+        .from("vehicles")
+        .select(VEHICLE_SELECT)
+        .in("id", data.ids)
+        .in("status", ["available", "reserved", "sold"]),
+    ]);
+    if (rowsRes.error) throw new Error(rowsRes.error.message);
+    const list = ((rowsRes.data ?? []) as unknown as Row[])
+      .map(toDto)
+      .filter((v) => isVehiclePubliclyVisible(v, settings.sold_visibility_months));
     return data.ids.map((id) => list.find((v) => v.id === id)).filter((v): v is PublicVehicle => !!v);
   });
 
 export const listRecentlyAdded = createServerFn({ method: "GET" }).handler(async () => {
   const sb = createPublicClient();
+  const settings = await fetchSiteSettingsRow(sb);
+  const publicStatuses = getPublicListingStatuses(settings.sold_visibility_months);
   const { data, error } = await sb
     .from("vehicles")
     .select(VEHICLE_SELECT)
-    .eq("status", "available")
+    .in("status", publicStatuses)
     .order("published_at", { ascending: false })
-    .limit(24);
+    .limit(48);
   if (error) throw new Error(error.message);
-  return (data as unknown as Row[]).map(toDto);
+  return (data as unknown as Row[])
+    .map(toDto)
+    .filter((v) => isVehiclePubliclyVisible(v, settings.sold_visibility_months))
+    .slice(0, 24);
 });

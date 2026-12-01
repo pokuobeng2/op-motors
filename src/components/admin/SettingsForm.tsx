@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
-import { Save, Loader2, Building, Phone, Mail, MapPin, Clock, MessageCircle, FileText } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Save, Loader2, Building, Phone, Mail, MapPin, Clock, MessageCircle, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSiteSettings } from "@/lib/public-data.functions";
-import { updateAdminSiteSettings, type SiteSettingsRow } from "@/lib/admin-data";
+import { updateAdminSiteSettings } from "@/lib/admin-data";
+import { DEFAULT_SOLD_VISIBILITY_MONTHS, normalizeSoldVisibilityMonths } from "@/lib/sold-visibility";
 import { normaliseWhatsAppNumber } from "@/lib/contact";
 import { toast } from "sonner";
 import { AdminHeaderAction } from "./AdminShell";
 
 export function SettingsForm() {
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -23,6 +26,7 @@ export function SettingsForm() {
   const [address, setAddress] = useState("");
   const [openingHours, setOpeningHours] = useState("");
   const [aboutText, setAboutText] = useState("");
+  const [soldVisibilityMonths, setSoldVisibilityMonths] = useState(String(DEFAULT_SOLD_VISIBILITY_MONTHS));
 
   useEffect(() => {
     async function load() {
@@ -38,6 +42,7 @@ export function SettingsForm() {
           setAddress(data.address || "");
           setOpeningHours(data.opening_hours || "");
           setAboutText(data.about_text || "");
+          setSoldVisibilityMonths(String(normalizeSoldVisibilityMonths(data.sold_visibility_months)));
         }
       } catch (err) {
         console.error(err);
@@ -51,6 +56,12 @@ export function SettingsForm() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const parsedMonths = Number(soldVisibilityMonths);
+    if (soldVisibilityMonths.trim() === "" || !Number.isInteger(parsedMonths) || parsedMonths < 0 || parsedMonths > 120) {
+      toast.error("Sold visibility duration must be a whole number between 0 and 120 months.");
+      return;
+    }
+
     try {
       setSaving(true);
       await updateAdminSiteSettings({
@@ -62,7 +73,17 @@ export function SettingsForm() {
         address: address.trim(),
         opening_hours: openingHours.trim(),
         about_text: aboutText.trim(),
+        sold_visibility_months: parsedMonths,
       });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["site-settings"] }),
+        queryClient.invalidateQueries({ queryKey: ["home"] }),
+        queryClient.invalidateQueries({ queryKey: ["inventory"] }),
+        queryClient.invalidateQueries({ queryKey: ["inventory-facets"] }),
+        queryClient.invalidateQueries({ queryKey: ["recent"] }),
+        queryClient.invalidateQueries({ queryKey: ["vehicle"] }),
+        queryClient.invalidateQueries({ queryKey: ["favourites"] }),
+      ]);
       toast.success("Dealership settings saved successfully!");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to update settings");
@@ -217,6 +238,34 @@ export function SettingsForm() {
               onChange={(e) => setAboutText(e.target.value)}
               placeholder="About Us Story — Dealership history, inspection standards, customer promise..."
             />
+          </CardContent>
+        </Card>
+
+        {/* Sold Vehicle Public Visibility */}
+        <Card className="rounded-2xl border-border">
+          <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-3">
+            <CardTitle className="font-display text-base sm:text-lg">Sold Vehicle Visibility</CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
+            <div className="max-w-xs space-y-2">
+              <Label htmlFor="set-sold-months" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Public Visibility After Sale (Months)
+              </Label>
+              <div className="relative">
+                <Eye className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="set-sold-months"
+                  type="number"
+                  min={0}
+                  max={120}
+                  step={1}
+                  required
+                  value={soldVisibilityMonths}
+                  onChange={(e) => setSoldVisibilityMonths(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
           </CardContent>
         </Card>
 

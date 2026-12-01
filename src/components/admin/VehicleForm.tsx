@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Upload,
   Plus,
@@ -71,6 +72,7 @@ interface VehicleFormProps {
 
 export function VehicleForm({ vehicleId, onNavigate }: VehicleFormProps) {
   const staff = useStaffSession();
+  const queryClient = useQueryClient();
   const isEditing = !!vehicleId;
 
   const [loading, setLoading] = useState(isEditing);
@@ -358,6 +360,15 @@ export function VehicleForm({ vehicleId, onNavigate }: VehicleFormProps) {
         toast.success(`Vehicle updated successfully!`);
       }
 
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["home"] }),
+        queryClient.invalidateQueries({ queryKey: ["inventory"] }),
+        queryClient.invalidateQueries({ queryKey: ["inventory-facets"] }),
+        queryClient.invalidateQueries({ queryKey: ["recent"] }),
+        queryClient.invalidateQueries({ queryKey: ["vehicle"] }),
+        queryClient.invalidateQueries({ queryKey: ["favourites"] }),
+      ]);
+
       onNavigate("vehicles");
     } catch (err: unknown) {
       console.error(err);
@@ -424,7 +435,7 @@ export function VehicleForm({ vehicleId, onNavigate }: VehicleFormProps) {
           variant="hero"
           size="sm"
           className="h-8 text-xs px-2.5 sm:px-3"
-          onClick={() => handleSubmit("available")}
+          onClick={() => handleSubmit(isEditing ? undefined : "available")}
           disabled={isSaving}
         >
           {isSaving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
@@ -925,7 +936,7 @@ export function VehicleForm({ vehicleId, onNavigate }: VehicleFormProps) {
           <Button
             type="button"
             variant="hero"
-            onClick={() => handleSubmit("available")}
+            onClick={() => handleSubmit(isEditing ? undefined : "available")}
             disabled={isSaving}
             className="w-full sm:w-auto"
           >

@@ -193,7 +193,7 @@ function InventoryPage() {
     <SiteShell>
       <div className="hidden md:block">
         <PageHeading eyebrow="Inventory" title="Find your next car.">
-          Every vehicle below is available now.
+          Current showroom stock and recently sold vehicles.
         </PageHeading>
       </div>
       <div className="container-page pt-3 md:pt-0">

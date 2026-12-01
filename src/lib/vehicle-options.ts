@@ -25,7 +25,7 @@ export const VEHICLE_STATUSES: { value: VehicleStatus; label: string; descriptio
   { value: "draft", label: "Draft", description: "Being prepared, not public" },
   { value: "available", label: "Available", description: "For sale and shown publicly" },
   { value: "reserved", label: "Reserved", description: "Temporarily on hold" },
-  { value: "sold", label: "Sold", description: "Sold and hidden from the public" },
+  { value: "sold", label: "Sold", description: "Sold and visible publicly for the configured period" },
   { value: "withdrawn", label: "Withdrawn", description: "Removed from sale" },
   { value: "archived", label: "Archived", description: "Kept for internal records" },
 ];

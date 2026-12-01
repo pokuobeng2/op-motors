@@ -11,8 +11,8 @@ import { Reveal } from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { settingsQuery, vehicleQuery } from "@/lib/queries";
-import { formatMileage, formatPrice } from "@/lib/format";
-import { enquiryMessage, telLink, whatsappLink } from "@/lib/contact";
+import { formatDate, formatMileage, formatPrice } from "@/lib/format";
+import { enquiryMessage, soldEnquiryMessage, telLink, whatsappLink } from "@/lib/contact";
 import { buildMetaTags } from "@/lib/seo";
 
 export const Route = createFileRoute("/inventory/$slug")({
@@ -107,8 +107,8 @@ function VehiclePage() {
         </div>
         <aside className="animate-fade-up min-w-0 max-w-full lg:sticky lg:top-24 lg:self-start" style={{ animationDelay: "120ms" }}>
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant={v.status === "reserved" ? "reserved" : "available"}>
-              {v.status === "reserved" ? "Reserved" : "Available"}
+            <Badge variant={v.status === "sold" ? "sold" : v.status === "reserved" ? "reserved" : "available"}>
+              {v.status === "sold" ? "Sold" : v.status === "reserved" ? "Reserved" : "Available"}
             </Badge>
             <span className="inline-flex items-center rounded-md bg-surface px-2.5 py-0.5 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground ring-1 ring-border">
               Stock ID: {v.reference}
@@ -127,6 +127,11 @@ function VehiclePage() {
               This vehicle is currently reserved. Message us to join the waiting list.
             </p>
           )}
+          {v.status === "sold" && (
+            <p className="mt-3 rounded-2xl bg-surface px-4 py-3 text-sm text-muted-foreground ring-1 ring-border">
+              This vehicle has been sold{v.sold_at ? ` on ${formatDate(v.sold_at)}` : ""}. Message us if you'd like help finding a similar vehicle.
+            </p>
+          )}
           <dl className="mt-5 sm:mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-border">
             {[
               ["Mileage", formatMileage(v.mileage)],
@@ -143,8 +148,15 @@ function VehiclePage() {
           <div className="mt-8 grid gap-3">
             {settings.whatsapp && (
               <Button asChild variant="whatsapp" size="lg" className="w-full">
-                <a href={whatsappLink(settings.whatsapp, enquiryMessage(v, pageUrl))} target="_blank" rel="noreferrer">
-                  <MessageCircle /> Enquire on WhatsApp
+                <a
+                  href={whatsappLink(
+                    settings.whatsapp,
+                    v.status === "sold" ? soldEnquiryMessage(v, pageUrl) : enquiryMessage(v, pageUrl),
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle /> {v.status === "sold" ? "Ask about similar vehicles" : "Enquire on WhatsApp"}
                 </a>
               </Button>
             )}
@@ -158,7 +170,13 @@ function VehiclePage() {
               )}
               <FavouriteButton vehicleId={v.id} label />
             </div>
-            {settings.whatsapp && <InspectionDialog vehicle={v} whatsapp={settings.whatsapp} />}
+            {v.status === "sold" ? (
+              <Button asChild variant="outline" size="lg" className="w-full">
+                <Link to="/inventory">Browse available vehicles</Link>
+              </Button>
+            ) : (
+              settings.whatsapp && <InspectionDialog vehicle={v} whatsapp={settings.whatsapp} />
+            )}
           </div>
         </aside>
       </div>
