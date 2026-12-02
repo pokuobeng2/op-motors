@@ -13,13 +13,13 @@ export function Logo({ className, iconSize = 34, showTagline = false }: LogoProp
     <Link
       to="/"
       className={cn("group inline-flex items-center gap-2.5 transition-opacity hover:opacity-95", className)}
-      aria-label="OP Motors home"
+      aria-label="OB Motors home"
     >
       <OpLogoIcon size={iconSize} />
       <div className="flex flex-col justify-center">
         <div className="flex items-center gap-1.5 leading-none">
           <span className="font-display text-xl font-bold tracking-[0.14em] text-foreground">
-            OP
+            OB
           </span>
           <span className="h-3 w-[1.5px] rounded-full bg-gold" />
           <span className="text-[0.7rem] font-bold uppercase tracking-[0.26em] text-muted-foreground group-hover:text-foreground transition-colors">

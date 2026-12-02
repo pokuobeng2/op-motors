@@ -59,11 +59,11 @@ export const Route = createFileRoute("/inventory/")({
     ]),
   head: () => ({
     meta: buildMetaTags({
-      title: "Vehicle inventory — OP Motors",
+      title: "Vehicle inventory — OB Motors",
       description:
-        "Search and filter every available vehicle at OP Motors by make, model, price, year, fuel type and more.",
+        "Search and filter every available vehicle at OB Motors by make, model, price, year, fuel type and more.",
       image: DEFAULT_OG_IMAGE,
-      imageAlt: "Browse our inventory of premium vehicles at OP Motors",
+      imageAlt: "Browse our inventory of premium vehicles at OB Motors",
       url: "/inventory",
     }),
   }),

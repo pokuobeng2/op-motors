@@ -32,7 +32,7 @@ export function vehicleLabel(v: VehicleRef): string {
 
 export function enquiryMessage(v: VehicleRef, pageUrl?: string): string {
   const lines = [
-    "👋 *Hello OP Motors!*",
+    "👋 *Hello OB Motors!*",
     "",
     "I am interested in this vehicle listed on your website:",
     `🚗 *Vehicle:* ${vehicleLabel(v)}`,
@@ -54,7 +54,7 @@ export function enquiryMessage(v: VehicleRef, pageUrl?: string): string {
 
 export function soldEnquiryMessage(v: VehicleRef, pageUrl?: string): string {
   const lines = [
-    "👋 *Hello OP Motors!*",
+    "👋 *Hello OB Motors!*",
     "",
     "I noticed this vehicle on your website is marked as sold:",
     `🚗 *Vehicle:* ${vehicleLabel(v)}`,
@@ -72,7 +72,7 @@ export function soldEnquiryMessage(v: VehicleRef, pageUrl?: string): string {
 
 export function generalEnquiryMessage(): string {
   const lines = [
-    "👋 *Hello OP Motors!*",
+    "👋 *Hello OB Motors!*",
     "",
     "I'm browsing your online showroom and would like to ask a few questions about your vehicles and services.",
     "",
@@ -89,7 +89,7 @@ export function inspectionMessage(
   customerName?: string,
 ): string {
   const lines = [
-    "👋 *Hello OP Motors!*",
+    "👋 *Hello OB Motors!*",
     "",
     "I would like to schedule an inspection & viewing appointment for the following vehicle:",
     `🚗 *Vehicle:* ${vehicleLabel(v)}`,

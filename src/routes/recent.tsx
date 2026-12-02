@@ -9,10 +9,10 @@ export const Route = createFileRoute("/recent")({
   loader: ({ context }) => context.queryClient.ensureQueryData(recentQuery),
   head: () => ({
     meta: buildMetaTags({
-      title: "Recently added vehicles — OP Motors",
-      description: "The newest arrivals at OP Motors, with the latest listings first.",
+      title: "Recently added vehicles — OB Motors",
+      description: "The newest arrivals at OB Motors, with the latest listings first.",
       image: DEFAULT_OG_IMAGE,
-      imageAlt: "Recently added vehicles at OP Motors",
+      imageAlt: "Recently added vehicles at OB Motors",
       url: "/recent",
     }),
   }),

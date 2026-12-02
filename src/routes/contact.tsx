@@ -11,10 +11,10 @@ import { buildMetaTags, DEFAULT_OG_IMAGE } from "@/lib/seo";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: buildMetaTags({
-      title: "Contact OP Motors — WhatsApp, phone and showroom",
-      description: "Call, WhatsApp or visit the OP Motors showroom in Accra. Opening hours and directions.",
+      title: "Contact OB Motors — WhatsApp, phone and showroom",
+      description: "Call, WhatsApp or visit the OB Motors showroom in Accra. Opening hours and directions.",
       image: DEFAULT_OG_IMAGE,
-      imageAlt: "Contact OP Motors",
+      imageAlt: "Contact OB Motors",
       url: "/contact",
     }),
   }),
@@ -81,7 +81,7 @@ function ContactPage() {
         <div className="container-page mt-6">
           <Reveal className="overflow-hidden rounded-[2rem] border border-border">
             <iframe
-              title="Map to the OP Motors showroom"
+              title="Map to the OB Motors showroom"
               src={`https://www.google.com/maps?q=${encodeURIComponent(s.address)}&output=embed`}
               className="h-[380px] w-full grayscale"
               loading="lazy"

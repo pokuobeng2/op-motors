@@ -1,6 +1,6 @@
-# OP Motors
+# OB Motors
 
-Premium vehicle inventory and dealership management portal for OP Motors in Accra, Ghana.
+Premium vehicle inventory and dealership management portal for OB Motors in Accra, Ghana.
 
 ## Tech Stack
 
@@ -16,15 +16,7 @@ Premium vehicle inventory and dealership management portal for OP Motors in Accr
 - **Node.js** (v20+ recommended) or **Bun**
 
 ### 2. Environment Configuration
-Verify your `.env` file contains your Supabase credentials:
-```env
-SUPABASE_PROJECT_ID="bnfxzhzqveczmyswoawu"
-SUPABASE_PUBLISHABLE_KEY="sb_publishable_nBwO9MlNLDb7r8I0bU-lXA_KB2-O8Mo"
-SUPABASE_URL="https://bnfxzhzqveczmyswoawu.supabase.co"
-VITE_SUPABASE_PROJECT_ID="bnfxzhzqveczmyswoawu"
-VITE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_nBwO9MlNLDb7r8I0bU-lXA_KB2-O8Mo"
-VITE_SUPABASE_URL="https://bnfxzhzqveczmyswoawu.supabase.co"
-```
+Configure your local `.env` file with your Supabase credentials (`SUPABASE_PROJECT_ID`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, and their `VITE_` counterparts).
 
 ### 3. Install Dependencies
 ```bash

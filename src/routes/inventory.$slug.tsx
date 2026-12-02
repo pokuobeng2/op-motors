@@ -23,10 +23,10 @@ export const Route = createFileRoute("/inventory/$slug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Vehicle unavailable — OP Motors" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: "Vehicle unavailable — OB Motors" }, { name: "robots", content: "noindex" }] };
     }
     const v = loaderData.vehicle;
-    const title = `${v.year} ${v.make} ${v.model}${v.trim ? ` ${v.trim}` : ""} (Stock #${v.reference}) — ${formatPrice(v.price)} | OP Motors`;
+    const title = `${v.year} ${v.make} ${v.model}${v.trim ? ` ${v.trim}` : ""} (Stock #${v.reference}) — ${formatPrice(v.price)} | OB Motors`;
     const description = `${v.year} ${v.make} ${v.model}, ${formatMileage(v.mileage)}, ${v.transmission}, ${v.fuel_type}. ${v.description || "View full vehicle specifications, photos, and book an inspection."}`.slice(0, 160);
     const mainImage = v.images[0];
 
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/inventory/$slug")({
         title,
         description,
         image: mainImage?.url,
-        imageAlt: mainImage?.alt || `${v.year} ${v.make} ${v.model} at OP Motors`,
+        imageAlt: mainImage?.alt || `${v.year} ${v.make} ${v.model} at OB Motors`,
         url: `/inventory/${v.slug}`,
         type: "product",
       }),

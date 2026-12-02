@@ -17,11 +17,11 @@ import { buildMetaTags, DEFAULT_OG_IMAGE } from "@/lib/seo";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: buildMetaTags({
-      title: "OP Motors — Premium vehicles in Accra, Ghana",
+      title: "OB Motors — Premium vehicles in Accra, Ghana",
       description:
-        "Explore hand-picked SUVs, sedans and pickups at OP Motors. Transparent prices, WhatsApp enquiries and easy inspection requests.",
+        "Explore hand-picked SUVs, sedans and pickups at OB Motors. Transparent prices, WhatsApp enquiries and easy inspection requests.",
       image: DEFAULT_OG_IMAGE,
-      imageAlt: "OP Motors luxury automobile showroom in Accra, Ghana",
+      imageAlt: "OB Motors luxury automobile showroom in Accra, Ghana",
       url: "/",
     }),
   }),
@@ -130,10 +130,10 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Why OP Motors */}
+      {/* Why OB Motors */}
       <section className="container-page pt-16 sm:pt-20 md:pt-28">
         <Reveal>
-          <p className="eyebrow">Why OP Motors</p>
+          <p className="eyebrow">Why OB Motors</p>
           <h2 className="mt-2 max-w-2xl text-2xl font-semibold sm:text-3xl md:text-5xl">Buying a car should feel this simple.</h2>
         </Reveal>
         <div className="mt-12 grid gap-6 md:grid-cols-3">

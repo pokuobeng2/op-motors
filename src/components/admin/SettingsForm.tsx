@@ -18,7 +18,7 @@ export function SettingsForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const [dealershipName, setDealershipName] = useState("OP Motors");
+  const [dealershipName, setDealershipName] = useState("OB Motors");
   const [tagline, setTagline] = useState("");
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -34,7 +34,7 @@ export function SettingsForm() {
         setLoading(true);
         const data = await getSiteSettings();
         if (data) {
-          setDealershipName(data.dealership_name || "OP Motors");
+          setDealershipName(data.dealership_name || "OB Motors");
           setTagline(data.tagline || "");
           setPhone(data.phone || "");
           setWhatsapp(data.whatsapp || "");

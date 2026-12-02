@@ -41,7 +41,7 @@ async function fetchSiteSettingsRow(sb: ReturnType<typeof createPublicClient>): 
       }
     : {
         id: 1,
-        dealership_name: "OP Motors",
+        dealership_name: "OB Motors",
         tagline: "Premium vehicles, honestly presented.",
         phone: "",
         whatsapp: "",

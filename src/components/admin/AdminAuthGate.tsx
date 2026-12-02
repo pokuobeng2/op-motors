@@ -143,7 +143,7 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
                     type="email"
                     autoComplete="email"
                     required
-                    placeholder="admin@opmotors.com"
+                    placeholder="admin@obmotorsgh.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10 h-10"

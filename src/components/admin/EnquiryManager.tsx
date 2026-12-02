@@ -329,7 +329,7 @@ export function EnquiryManager() {
                               ? [
                                   `👋 *Hello ${enq.customer_name || "there"}!*`,
                                   "",
-                                  "This is *OP Motors* following up on your enquiry regarding:",
+                                  "This is *OB Motors* following up on your enquiry regarding:",
                                   `🚗 *${enq.vehicle_label}*`,
                                   "",
                                   "How can our team assist you today? We would be delighted to answer any questions or arrange a test-drive inspection for you! ✨",
@@ -337,7 +337,7 @@ export function EnquiryManager() {
                               : [
                                   `👋 *Hello ${enq.customer_name || "there"}!*`,
                                   "",
-                                  "This is *OP Motors* following up on your recent enquiry with our showroom.",
+                                  "This is *OB Motors* following up on your recent enquiry with our showroom.",
                                   "",
                                   "How can our sales team assist you today? Please feel free to ask any questions about our current vehicle stock or services! ✨",
                                 ].join("\n")
@@ -433,7 +433,7 @@ export function EnquiryManager() {
                                   ? [
                                       `👋 *Hello ${enq.customer_name || "there"}!*`,
                                       "",
-                                      "This is *OP Motors* following up on your enquiry regarding:",
+                                      "This is *OB Motors* following up on your enquiry regarding:",
                                       `🚗 *${enq.vehicle_label}*`,
                                       "",
                                       "How can our team assist you today? We would be delighted to answer any questions or arrange a test-drive inspection for you! ✨",
@@ -441,7 +441,7 @@ export function EnquiryManager() {
                                   : [
                                       `👋 *Hello ${enq.customer_name || "there"}!*`,
                                       "",
-                                      "This is *OP Motors* following up on your recent enquiry with our showroom.",
+                                      "This is *OB Motors* following up on your recent enquiry with our showroom.",
                                       "",
                                       "How can our sales team assist you today? Please feel free to ask any questions about our current vehicle stock or services! ✨",
                                     ].join("\n")

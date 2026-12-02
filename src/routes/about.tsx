@@ -9,11 +9,11 @@ import { buildMetaTags, DEFAULT_OG_IMAGE } from "@/lib/seo";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: buildMetaTags({
-      title: "About OP Motors — Trusted car dealership in Accra",
+      title: "About OB Motors — Trusted car dealership in Accra",
       description:
-        "Learn about OP Motors: how we select, inspect and price vehicles, and the services we offer in Ghana.",
+        "Learn about OB Motors: how we select, inspect and price vehicles, and the services we offer in Ghana.",
       image: DEFAULT_OG_IMAGE,
-      imageAlt: "About OP Motors",
+      imageAlt: "About OB Motors",
       url: "/about",
     }),
   }),

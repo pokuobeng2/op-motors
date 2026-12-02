@@ -10,10 +10,10 @@ import { favouritesQuery } from "@/lib/queries";
 export const Route = createFileRoute("/favourites")({
   head: () => ({
     meta: [
-      { title: "Your favourites — OP Motors" },
-      { name: "description", content: "Vehicles you've saved at OP Motors. No account needed." },
-      { property: "og:title", content: "Your favourites — OP Motors" },
-      { property: "og:description", content: "Vehicles you've saved at OP Motors." },
+      { title: "Your favourites — OB Motors" },
+      { name: "description", content: "Vehicles you've saved at OB Motors. No account needed." },
+      { property: "og:title", content: "Your favourites — OB Motors" },
+      { property: "og:description", content: "Vehicles you've saved at OB Motors." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

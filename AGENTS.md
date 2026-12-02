@@ -1,4 +1,4 @@
-# OP Motors
+# OB Motors
 
 This project is a standalone web application built with TanStack Start, React 19, Tailwind CSS v4, and Supabase.
 
@@ -15,16 +15,16 @@ This project is a standalone web application built with TanStack Start, React 19
 Configure your credentials in `.env`:
 
 ```env
-SUPABASE_PROJECT_ID="bnfxzhzqveczmyswoawu"
-SUPABASE_PUBLISHABLE_KEY="sb_publishable_nBwO9MlNLDb7r8I0bU-lXA_KB2-O8Mo"
-SUPABASE_URL="https://bnfxzhzqveczmyswoawu.supabase.co"
-VITE_SUPABASE_PROJECT_ID="bnfxzhzqveczmyswoawu"
-VITE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_nBwO9MlNLDb7r8I0bU-lXA_KB2-O8Mo"
-VITE_SUPABASE_URL="https://bnfxzhzqveczmyswoawu.supabase.co"
+SUPABASE_PROJECT_ID="your-supabase-project-id"
+SUPABASE_PUBLISHABLE_KEY="your-supabase-publishable-key"
+SUPABASE_URL="https://your-supabase-project-id.supabase.co"
+VITE_SUPABASE_PROJECT_ID="your-supabase-project-id"
+VITE_SUPABASE_PUBLISHABLE_KEY="your-supabase-publishable-key"
+VITE_SUPABASE_URL="https://your-supabase-project-id.supabase.co"
 # Optional server-side service role key for bypassing RLS:
 # SUPABASE_SERVICE_ROLE_KEY="..."
 # Optional database connection string for Drizzle migrations:
-# DATABASE_URL="postgresql://postgres:[PASSWORD]@db.bnfxzhzqveczmyswoawu.supabase.co:5432/postgres"
+# DATABASE_URL="postgresql://postgres:[PASSWORD]@db.your-supabase-project-id.supabase.co:5432/postgres"
 ```
 
 ## Running Locally

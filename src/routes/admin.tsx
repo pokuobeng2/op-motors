@@ -26,7 +26,7 @@ export const Route = createFileRoute("/admin")({
   },
   head: () => ({
     meta: [
-      { title: "Dealership Dashboard — OP Motors" },
+      { title: "Dealership Dashboard — OB Motors" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

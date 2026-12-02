@@ -63,10 +63,11 @@ export function OpLogoIcon({ className, size = 32, ...props }: OpLogoIconProps) 
         fill="url(#opIconSilverGrad)"
       />
 
-      {/* The 'P' stem and aerodynamic loop in gleaming gold */}
+      {/* The 'B' stem and aerodynamic dual bowls in gleaming gold */}
       <path
-        d="M31 18 L41 18 C46.5 18 51 22 51 27.5 C51 33 46.5 37 41 37 L36.5 37 L36.5 44 L31 44 Z M36.5 23.5 L36.5 31.5 L40.5 31.5 C43.2 31.5 45.5 29.7 45.5 27.5 C45.5 25.3 43.2 23.5 40.5 23.5 Z"
+        d="M31 18 L41 18 C46 18 49.5 20.8 49.5 24.5 C49.5 27.4 47.6 29.5 45 30.3 C48.4 31.1 51 33.7 51 37.2 C51 41.3 47 44 41.5 44 L31 44 Z M36.5 22.8 L36.5 28.4 L40.5 28.4 C42.8 28.4 44.3 27.2 44.3 25.6 C44.3 24 42.8 22.8 40.5 22.8 Z M36.5 33 L36.5 39.2 L41.2 39.2 C43.8 39.2 45.5 37.9 45.5 36.1 C45.5 34.3 43.8 33 41.2 33 Z"
         fill="url(#opIconGoldGrad)"
+        fillRule="evenodd"
       />
 
       {/* Dynamic gold speed-pip accent */}

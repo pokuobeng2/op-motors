@@ -1,8 +1,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /** Guest favourites live in this browser only — no account needed. */
-const KEY = "opmotors:favourites";
-const LEGACY_KEY = "ahaban:favourites";
+const KEY = "obmotors:favourites";
+const LEGACY_KEYS = ["opmotors:favourites", "ahaban:favourites"];
 const EMPTY: string[] = [];
 let cache: string[] | null = null;
 const listeners = new Set<() => void>();
@@ -11,7 +11,9 @@ function read(): string[] {
   if (typeof window === "undefined") return EMPTY;
   if (cache) return cache;
   try {
-    const raw = window.localStorage.getItem(KEY) ?? window.localStorage.getItem(LEGACY_KEY);
+    const raw =
+      window.localStorage.getItem(KEY) ??
+      LEGACY_KEYS.map((k) => window.localStorage.getItem(k)).find((v) => v !== null);
     const parsed = JSON.parse(raw ?? "[]");
     cache = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
   } catch {

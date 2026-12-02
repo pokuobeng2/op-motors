@@ -1,4 +1,4 @@
--- Run this in Supabase Dashboard -> SQL Editor (https://supabase.com/dashboard/project/bnfxzhzqveczmyswoawu/sql/new)
+-- Run this in Supabase Dashboard -> SQL Editor
 
 -- 1. Immediately confirm the email for pokuobeng2@gmail.com (bypasses email link)
 update auth.users

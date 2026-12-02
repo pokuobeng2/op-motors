@@ -1,4 +1,11 @@
-export const SITE_URL = "https://opmotors.vercel.app";
+const DEFAULT_SITE_URL = "https://obmotorsgh.com";
+
+export const SITE_URL = (
+  import.meta.env?.["VITE_SITE_URL"] ||
+  (typeof process !== "undefined" ? process.env["SITE_URL"] : undefined) ||
+  DEFAULT_SITE_URL
+).replace(/\/+$/, "");
+
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 /**
@@ -49,7 +56,7 @@ export function buildMetaTags({
     { title },
     { name: "description", content: description },
     // Open Graph standard tags
-    { property: "og:site_name", content: "OP Motors" },
+    { property: "og:site_name", content: "OB Motors" },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: type },

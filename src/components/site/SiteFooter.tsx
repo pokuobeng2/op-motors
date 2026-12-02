@@ -43,7 +43,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link to="/about" className="text-muted-foreground transition-colors hover:text-foreground">
-                  About OP Motors
+                  About OB Motors
                 </Link>
               </li>
               <li>
